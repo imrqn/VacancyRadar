@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VacancyRadar.Application.Services.Analytics;
+using VacancyRadar.Application.Services.Vacancies;
 using VacancyRadar.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Application services.
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddScoped<IVacancyService, VacancyService>();
 
 var app = builder.Build();
 

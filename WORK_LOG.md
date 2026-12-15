@@ -28,7 +28,25 @@
 
 **Проверка:** решение собирается (`dotnet build`), страница `/` отдаёт dashboard; при пустой/недоступной БД графики рендерятся пустыми без падения приложения.
 
+## Issue #16 — [Web] Vacancies list page with filters (done)
+
+**Файлы:**
+- `src/VacancyRadar.Web/Controllers/VacanciesController.cs` — новый контроллер: GET `Index(source, skill, page)`, параметр `page`, размер страницы 20 (`VacancyFilter.DefaultPageSize`). Использует новый `IVacancyService`; так же как HomeController содержит graceful fallback при недоступной БД. В том же файле — `VacanciesIndexViewModel` (фильтр + страница + списки источников/скиллов для дропдаунов).
+- `src/VacancyRadar.Application/Services/Vacancies/` — новый сервис:
+  - `IVacancyService` / `VacancyService` — `GetPagedAsync` (фильтр по `Source` (точное совпадение), фильтр по `Skill` (many-to-many навигация, регистронезависимо), сортировка `PublishedAt DESC`, `Skip/Take` пагинация, `AsNoTracking`); `GetSourcesAsync` (distinct источники); `GetSkillsAsync` (скиллы с количеством вакансий для дропдауна).
+  - `VacancyQueryDtos.cs` — `VacancyListItem` (Id, Title, CompanyName, Source, SalaryMin/Max, Currency, PublishedAt, Url), `PagedResult<T>` (Items, TotalCount, Page, PageSize + TotalPages/HasPrevious/HasNext), `VacancyFilter` (с клампингом page/pageSize).
+- `src/VacancyRadar.Web/Views/Vacancies/Index.cshtml` — новая страница:
+  - таблица **Title | Company | Source | Salary | Date | Url** (зарплата форматируется "min – max" / "from min" / "up to max", ссылка Open → в новой вкладке);
+  - форма фильтров GET: select по источнику, select по навыку (с счётчиками), кнопки Apply/Reset;
+  - Bootstrap-пагинация (20 на страницу): Prev/Next, окно до 7 номеров страниц с «…», активные фильтры сохраняются во всех ссылках (`PageUrl()`);
+  - счётчик "Page X of Y · showing N of Total".
+- `src/VacancyRadar.Web/Program.cs` — регистрация `AddScoped<IVacancyService, VacancyService>()`.
+- `src/VacancyRadar.Web/Views/Shared/_Layout.cshtml` — в navbar добавлен пункт **Vacancies**.
+
+**Проверка:** код синтаксически сверен (SDK dotnet в этом окружении отсутствует — финальную сборку проверить локально `dotnet build`); при пустой/недоступной БД страница рендерится с info-alert вместо ошибки.
+
+**Обновление по #15 (после снапшота):** dashboard-файлы (`HomeController.cs`, `Views/Home/Index.cshtml`, `AnalyticsService.cs`, `AnalyticsDtos.cs`) зафиксированы в коммите репозитория (`task snapshot …`) — текущее состояние в ветке соответствует описанию выше: 4 графика Chart.js + stat-карточки + fallback при недоступной БД.
+
 ## Заметки для следующих задач
-- #16 (Vacancies list page с фильтрами) будет использовать тот же `AppDbContext` + новый `VacancyFilterViewModel`.
 - #18 (Styling/CSS) — сейчас используются стандартные bootstrap-стили шаблона + inline классы; вынести палитру графиков и карточки в `wwwroot/css/site.css`.
 - Для #12 (миграции) `MigrationsAssembly` уже указан как `VacancyRadar.Infrastructure` — миграции создавать там.

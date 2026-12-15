@@ -66,8 +66,8 @@
   - stat-карточки получили класс `stat-card` и иконки Bootstrap Icons.
 - `src/VacancyRadar.Web/Views/Vacancies/Index.cshtml` — форма фильтров оформлена как карточка (`filter-form card card-body shadow-sm`).
 
-**Git author:** локальный конфиг репозитория установлен на `imrqn <imranrabadanoff@yandex.ru>` — все новые коммиты будут от имени imrqn. Сервисные снапшот-коммиты (в т.ч. ошибочно подписанные данными kirillyarcev) схлопнуты (`git reset --soft`) в один коммит `2c84c85`, автор и коммиттер — imrqn. Запушенные в origin коммиты не тронуты.
-
+<!--**Git author:** локальный конфиг репозитория установлен на `imrqn <imranrabadanoff@yandex.ru>` — все новые коммиты будут от имени imrqn. Сервисные снапшот-коммиты (в т.ч. ошибочно подписанные данными kirillyarcev) схлопнуты (`git reset --soft`) в один коммит `2c84c85`, автор и коммиттер — imrqn. Запушенные в origin коммиты не тронуты.
+-->
 ## Заметки для следующих задач
 - Все web-issues (#15, #16, #17, #18) выполнены. Остались задачи database/parser тиммейтов.
 - Для #12 (миграции) `MigrationsAssembly` уже указан как `VacancyRadar.Infrastructure` — миграции создавать там.

@@ -9,6 +9,9 @@ public record SalaryStats(int WithSalary, decimal? AvgSalary, decimal? MedianSal
 /// <summary>Top-N grouping row (skill / company / location / source).</summary>
 public record NameCount(string Name, int Count);
 
+/// <summary>Skill + average advertised salary (midpoint of the range), for the salary-by-skill chart.</summary>
+public record SkillAvgSalary(string Name, decimal AvgSalary, int Count);
+
 /// <summary>Everything the main dashboard page needs in one round trip.</summary>
 public record DashboardData(
     int TotalVacancies,
@@ -17,6 +20,7 @@ public record DashboardData(
     int UniqueSkills,
     IReadOnlyList<VacancyCountByDate> ByDay,
     IReadOnlyList<NameCount> TopSkills,
+    IReadOnlyList<SkillAvgSalary> AvgSalaryBySkill,
     IReadOnlyList<NameCount> TopCompanies,
     IReadOnlyList<NameCount> TopLocations,
     IReadOnlyList<NameCount> BySource,

@@ -48,6 +48,35 @@ public class AnalyticsService : IAnalyticsService
             .Take(top)
             .ToListAsync(ct);
 
+        // Average advertised salary (range midpoint) per skill, for the top skills.
+        // Midpoint is computed in memory because EF can't translate the coalesce/arithmetic cleanly here.
+        var salaryRows = await _db.Skills
+            .Where(s => s.Vacancies.Any(v => v.SalaryMin != null || v.SalaryMax != null))
+            .Select(s => new
+            {
+                s.Name,
+                Count = s.Vacancies.Count(v => v.SalaryMin != null || v.SalaryMax != null),
+                Ranges = s.Vacancies
+                    .Where(v => v.SalaryMin != null || v.SalaryMax != null)
+                    .Select(v => new { v.SalaryMin, v.SalaryMax })
+                    .ToList(),
+            })
+            .ToListAsync(ct);
+
+        var avgSalaryBySkill = salaryRows
+            .Select(r =>
+            {
+                var mids = r.Ranges
+                    .Select(x => x.SalaryMin.HasValue && x.SalaryMax.HasValue
+                        ? (x.SalaryMin.Value + x.SalaryMax.Value) / 2m
+                        : x.SalaryMin ?? x.SalaryMax!.Value)
+                    .ToList();
+                return new SkillAvgSalary(r.Name, Math.Round(mids.Average(), 0), r.Count);
+            })
+            .OrderByDescending(x => x.AvgSalary)
+            .Take(top)
+            .ToList();
+
         var topCompanies = await _db.Companies
             .Where(c => c.Vacancies.Count > 0)
             .Select(c => new NameCount(c.Name, c.Vacancies.Count))
@@ -82,6 +111,7 @@ public class AnalyticsService : IAnalyticsService
             uniqueSkills,
             byDay,
             topSkills,
+            avgSalaryBySkill,
             topCompanies,
             topLocations,
             bySource,
